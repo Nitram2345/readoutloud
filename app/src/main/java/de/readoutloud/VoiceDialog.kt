@@ -21,11 +21,17 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.material3.AlertDialog as MaterialAlertDialog
 import de.readoutloud.CountryUtils.getFlagForLanguage
 
+/** Pseudo voice for the Android system TTS. Selecting it means selectedVoice == null. */
+const val SYSTEM_VOICE_NAME = "android TTS default"
+
+private fun isActive(voice: Voice, selectedVoice: Voice?): Boolean =
+    if (voice.name == SYSTEM_VOICE_NAME) selectedVoice == null else voice.name == selectedVoice?.name
+
 /**
  * VoiceDialog: AlertDialog for selecting and managing TTS voices.
  *
  * Features:
- * - Shows "android TTS default" as first row (0MB, no delete)
+ * - Shows "android TTS default" (SYSTEM_VOICE_NAME) as first row (0MB, no delete)
  * - Lists downloaded voices with checkbox, name, and delete button (🗑️)
  * - Shows progress bar and cancel button for active downloads
  * - Highlights selected voice with different background
@@ -64,23 +70,23 @@ fun VoiceDialog(
         downloadedVoices.forEach { voice ->
             voiceMap[voice.name] = voice.copy(
                 isDownloaded = true,
-                isSelected = voice.name == selectedVoice?.name,
+                isSelected = isActive(voice, selectedVoice),
                 modelCardUrl = voice.modelCardUrl ?: catalogByName[voice.name]?.modelCardUrl
             )
         }
 
         // Add android TTS default (always available, not downloadable)
         val defaultVoice = Voice(
-            name = "android TTS default",
+            name = SYSTEM_VOICE_NAME,
             language = currentLanguage,
             quality = "default",
             sizeMb = 0.0,
             onnxUrl = "",
             sampleRate = 22050,
             isDownloaded = true,
-            isSelected = selectedVoice?.name == "android TTS default"
+            isSelected = selectedVoice == null
         )
-        voiceMap["android TTS default"] = defaultVoice
+        voiceMap[SYSTEM_VOICE_NAME] = defaultVoice
 
         // Add other voices from the list (not downloaded yet)
         allVoices.forEach { voice ->
@@ -91,7 +97,7 @@ fun VoiceDialog(
 
         // Sort: default first, then downloaded, then available for download
         voiceMap.values.sortedWith(
-            compareByDescending<Voice> { it.name == "android TTS default" }
+            compareByDescending<Voice> { it.name == SYSTEM_VOICE_NAME }
                 .thenByDescending { it.isDownloaded }
                 .thenBy { it.name }
         )
@@ -120,7 +126,7 @@ fun VoiceDialog(
                         voice = voice,
                         isDownloading = activeDownloads[voice.name]?.status == DownloadStatus.Downloading,
                         downloadProgress = activeDownloads[voice.name]?.progress ?: 0f,
-                        isSelected = voice.name == selectedVoice?.name,
+                        isSelected = isActive(voice, selectedVoice),
                         onSelect = { onVoiceSelected(voice) },
                         // First download of any voice shows the license notice instead.
                         onDownload = {
@@ -265,7 +271,7 @@ fun VoiceRow(
                     Text("❌", fontSize = MaterialTheme.typography.bodySmall.fontSize)
                 }
             }
-        } else if (voice.isDownloaded || voice.name == "android TTS default") {
+        } else if (voice.isDownloaded || voice.name == SYSTEM_VOICE_NAME) {
             // Downloaded or default state: checkbox and delete button
             Row(
                 modifier = Modifier
@@ -286,7 +292,7 @@ fun VoiceRow(
                     val voiceFlag = remember(voice.language) { getFlagForLanguage(voice.language) }
                     Text(
                         text = "$voiceFlag ${voice.name}",
-                        fontWeight = if (voice.name == "android TTS default") FontWeight.Normal else FontWeight.Medium
+                        fontWeight = if (voice.name == SYSTEM_VOICE_NAME) FontWeight.Normal else FontWeight.Medium
                     )
                     Text(
                         text = "${"%.1f".format(voice.sizeMb)} MB • Quality: ${voice.quality}",
@@ -297,7 +303,7 @@ fun VoiceRow(
                 }
 
                 // Delete button (only for downloaded voices, not default)
-                if (voice.name != "android TTS default") {
+                if (voice.name != SYSTEM_VOICE_NAME) {
                     IconButton(
                         onClick = onDelete,
                         modifier = Modifier.size(36.dp)

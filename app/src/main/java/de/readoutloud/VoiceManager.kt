@@ -62,11 +62,13 @@ class VoiceManager(
     }
 
     /**
-     * Select a voice and persist the selection.
+     * Select a voice and persist the selection. The system TTS row is stored as null — the same
+     * state as "nothing chosen yet" — so there is only one representation of "use Android TTS".
      */
     fun selectVoice(voice: Voice) {
-        settings.selectedVoice = voice.name
-        _selectedVoice.value = voice
+        val piper = voice.takeUnless { it.name == SYSTEM_VOICE_NAME }
+        settings.selectedVoice = piper?.name
+        _selectedVoice.value = piper
     }
 
     /**
