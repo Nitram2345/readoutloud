@@ -28,6 +28,16 @@ class VoiceRepositoryImplTest {
     }
 
     @Test
+    fun displayNameIsTheSpeakerPartOfTheId() {
+        assertEquals("Thorsten", displayNameOf("de_DE-thorsten-medium"))
+        assertEquals("Thorsten_emotional", displayNameOf("de_DE-thorsten_emotional-medium"))
+        assertEquals("Reza_ibrahim", displayNameOf("fa_IR-reza_ibrahim-medium"))
+        // System voice and files downloaded before ids were unique pass through unchanged.
+        assertEquals(SYSTEM_VOICE_NAME, displayNameOf(SYSTEM_VOICE_NAME))
+        assertEquals("Thorsten", displayNameOf("Thorsten"))
+    }
+
+    @Test
     fun doesNotMistakeTheModelForTheCard() {
         // A path merely containing the word must not win over the real card.
         val files = listOf("en/en_US/x/low/MODEL_CARD.onnx", "en/en_US/x/low/MODEL_CARD")

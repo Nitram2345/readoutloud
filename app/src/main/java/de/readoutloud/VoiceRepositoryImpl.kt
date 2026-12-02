@@ -44,17 +44,6 @@ class VoiceRepositoryImpl(
          */
         fun modelCardUrlFrom(fileKeys: Iterable<String>): String? =
             fileKeys.firstOrNull { it.endsWith("MODEL_CARD") }?.let { "$HUGGINGFACE_BLOB_URL/$it" }
-
-        // Initialize cap names for common voice file prefixes
-        private val INIT_CAP_MAP = mapOf(
-            "vorbis" to "Vorbis",
-            "alsa" to "Alsa",
-            "espeak" to "Espeak",
-            "onnx" to "ONNX",
-            "low" to "Low",
-            "medium" to "Medium",
-            "high" to "High"
-        )
     }
 
     /**
@@ -91,7 +80,6 @@ class VoiceRepositoryImpl(
                     languageCode.startsWith(normalizedLang.substringBefore("_"), ignoreCase = true) ||
                     languageCode.startsWith(normalizedLang.substringBefore("-"), ignoreCase = true)) {
 
-                    val name = voiceData.optString("name", voiceKey)
                     val quality = voiceData.optString("quality", "unknown")
                     val numSpeakers = voiceData.optInt("num_speakers", 1)
                     val sampleRate = voiceData.optInt("sample_rate", 22050)
@@ -118,11 +106,10 @@ class VoiceRepositoryImpl(
                     if (onnxPath != null) {
                         val onnxUrl = "$HUGGINGFACE_BASE_URL/$onnxPath"
                         val sizeMb = sizeBytes / (1024.0 * 1024.0)
-                        val formattedName = formatVoiceName(name)
 
                         filteredVoices.add(
                             Voice(
-                                name = formattedName,
+                                name = voiceKey,   // unique, unlike the speaker name (see Voice.name)
                                 language = languageCode,
                                 quality = quality,
                                 sizeMb = sizeMb,
@@ -385,9 +372,11 @@ class VoiceRepositoryImpl(
                 } catch (_: Exception) { 22050 }
             } else 22050
 
+            val id = file.name.removeSuffix(ONNX_EXTENSION)
             Voice(
-                name = formatVoiceName(file.name.removeSuffix(ONNX_EXTENSION)),
-                language = "",
+                name = id,
+                // "de_DE-thorsten-medium" -> "de_DE"; files from before the id change have no locale.
+                language = if (id.count { it == '-' } >= 2) id.substringBefore("-") else "",
                 quality = quality.ifEmpty { "unknown" },
                 sizeMb = file.length() / (1024.0 * 1024.0),
                 onnxUrl = "",
@@ -420,21 +409,6 @@ class VoiceRepositoryImpl(
             return "$HUGGINGFACE_BASE_URL/$dirPath/${fileName}$extension"
         }
         return "$HUGGINGFACE_BASE_URL/${path}$extension"
-    }
-
-    /**
-     * Format voice name with init_cap (first letter of each word capitalized).
-     */
-    private fun formatVoiceName(name: String): String {
-        // Check for known prefixes first
-        INIT_CAP_MAP.forEach { (key, value) ->
-            if (name.lowercase(Locale.ROOT).startsWith(key)) {
-                return name.replaceFirst(key, value, ignoreCase = true)
-            }
-        }
-
-        // Default: capitalize first letter
-        return name.replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.ROOT) else it.toString() }
     }
 
     /**

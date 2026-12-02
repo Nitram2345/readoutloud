@@ -303,5 +303,11 @@ Auto Backup hat 25 MB Quota – darüber bricht das System das **komplette** Bac
 Ab targetSdk 28 ist `http://` blockiert. `UrlLoader.httpsUpgrade()` schreibt http→https um, weil der Request sonst
 immer mit "CLEARTEXT communication not permitted" scheitert.
 
-### Voice-Dateinamen sind case-sensitive
-Geschrieben wird `"${voice.name}.onnx"` (groß). Nicht `lowercase()` beim Löschen/Suchen – sonst bleiben 100 MB liegen.
+### Voice-Id = voices.json-Schlüssel
+`Voice.name` ist der Schlüssel aus `voices.json` (`de_DE-thorsten-medium`), nicht der Sprechername. Der
+ist nicht eindeutig: `thorsten` gibt es in drei Qualitäten, `mls` in drei Sprachen, `google` in acht.
+Mit dem Sprechernamen überschrieben sich Downloads gegenseitig und der Lizenz-Link zeigte auf die
+falsche MODEL_CARD. Angezeigt wird `Voice.displayName`.
+
+Geschrieben wird `"${voice.name}.onnx"`, case-sensitive. Nicht `lowercase()` beim Löschen/Suchen –
+sonst bleiben 100 MB liegen.

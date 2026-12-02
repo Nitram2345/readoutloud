@@ -99,7 +99,8 @@ fun VoiceDialog(
         voiceMap.values.sortedWith(
             compareByDescending<Voice> { it.name == SYSTEM_VOICE_NAME }
                 .thenByDescending { it.isDownloaded }
-                .thenBy { it.name }
+                .thenBy { it.displayName }
+                .thenBy { it.sizeMb }
         )
     }
 
@@ -253,7 +254,7 @@ fun VoiceRow(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = voice.name,
+                        text = voice.displayName,
                         fontWeight = FontWeight.Medium
                     )
                     Text(
@@ -291,7 +292,7 @@ fun VoiceRow(
                 Column(modifier = Modifier.weight(1f)) {
                     val voiceFlag = remember(voice.language) { getFlagForLanguage(voice.language) }
                     Text(
-                        text = "$voiceFlag ${voice.name}",
+                        text = "$voiceFlag ${voice.displayName}",
                         fontWeight = if (voice.name == SYSTEM_VOICE_NAME) FontWeight.Normal else FontWeight.Medium
                     )
                     Text(
@@ -335,7 +336,7 @@ fun VoiceRow(
                 Column(modifier = Modifier.weight(1f)) {
                     val voiceFlag = remember(voice.language) { getFlagForLanguage(voice.language) }
                     Text(
-                        text = "$voiceFlag ${voice.name}",
+                        text = "$voiceFlag ${voice.displayName}",
                         fontWeight = FontWeight.Medium
                     )
                     Text(
