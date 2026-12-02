@@ -110,6 +110,8 @@ Read it before changing anything in those areas.
 | [espeak-ng](https://github.com/espeak-ng/espeak-ng) | Phonemisation, linked into the sherpa-onnx native library | GPL-3.0-or-later |
 | [Piper voices](https://huggingface.co/rhasspy/piper-voices) | Downloaded at runtime, not shipped | Varies per voice |
 
+The app icon is a modified Android robot. The Android robot is reproduced or modified from work created and shared by Google and used according to terms described in the Creative Commons 3.0 Attribution License.
+
 ## Privacy
 
 No data is collected, and there is no account, no analytics and no advertising. The app contacts
