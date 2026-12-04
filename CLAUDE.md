@@ -269,9 +269,6 @@ Kostenlos (entschieden 2026-11-25). Play erlaubt keinen Wechsel von kostenlos zu
 2026-08-23, vor der Veröffentlichung). **`applicationId` ist nach dem ersten Play-Upload
 unveränderlich.**
 
-Der Debug-Build heißt `de.readoutloud.debug` (`applicationIdSuffix`) und installiert sich neben der
-Release-Version. Ohne Suffix scheitert die Installation still am Signaturkonflikt Debug-Key gegen Upload-Key.
-
 Die Domain `readoutloud.de` gehört uns nicht. Play erzwingt nur Eindeutigkeit, aber falls die
 Domain später relevant wird, wäre sie zu registrieren.
 

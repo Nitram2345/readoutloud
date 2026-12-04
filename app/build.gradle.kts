@@ -50,12 +50,6 @@ android {
     }
 
     buildTypes {
-        debug {
-            // Own package, so a debug build installs next to the release build instead of
-            // failing on the signature mismatch (debug key vs. upload key).
-            applicationIdSuffix = ".debug"
-            versionNameSuffix = "-debug"
-        }
         release {
             signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = true
